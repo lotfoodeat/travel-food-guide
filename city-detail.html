@@ -311,7 +311,7 @@
         });
         if (allShops.length) {
           restGrid.innerHTML = allShops.slice(0, 10).map(function(r, i) {
-            var loc = r.address || cityName;
+            var loc = cityName;
             return '<div class="rest-card" onclick="MapHelper.openMap(\'' + r.name.replace(/'/g, "\\'") + '\', \'' + loc.replace(/'/g, "\\'") + '\')"><div class="rest-rank">' + (i+1) + '</div><div class="rest-info"><span class="rest-tag">' + r.tag + '</span><h4>' + r.name + '</h4><div class="rest-desc">' + r.desc + '</div></div><div class="rest-rating"><div class="rest-stars">★★★★★</div>' + r.rating + '</div></div>';
           }).join('');
         } else {

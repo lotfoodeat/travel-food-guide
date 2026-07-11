@@ -304,7 +304,7 @@
       document.getElementById('restGrid').innerHTML = restaurants.map(function(r, i) {
         var addressHtml = r.address ? '<div style="font-size:0.72rem;color:#888;margin-top:0.2rem;">' + r.address + '</div>' : '';
         var sigHtml = r.sig ? '<div style="font-size:0.7rem;color:#a0a0a0;margin-top:0.15rem;">招牌: ' + r.sig + '</div>' : '';
-        var loc = r.address || cityName;
+        var loc = cityName;
         var safeName = r.name.replace(/'/g, "\\'");
         var safeLoc = loc.replace(/'/g, "\\'");
         return '<div class="rest-card" onclick="MapHelper.openMap(\'' + safeName + '\', \'' + safeLoc + '\')"><div class="rest-rank">' + (i+1) + '</div><div class="rest-info"><span class="rest-tag">' + r.tag + '</span><h4>' + r.name + '</h4><div class="rest-desc">' + r.desc + '</div>' + addressHtml + sigHtml + '</div><div class="rest-rating"><div class="rest-stars">★★★★★</div>' + r.rating + '</div></div>';
