@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>菜品详情 · 全国美食指南</title>
+
+  <style>
+    @font-face { font-family:'YoungSerif'; src:url('./_shared/fonts/YoungSerif-Regular.ttf') format('truetype'); font-weight:400; }
+    @font-face { font-family:'Lora'; src:url('./_shared/fonts/Lora-Regular.ttf') format('truetype'); font-weight:400; }
+    @font-face { font-family:'Lora'; src:url('./_shared/fonts/Lora-Bold.ttf') format('truetype'); font-weight:700; }
+    @font-face { font-family:'Lora'; src:url('./_shared/fonts/Lora-Italic.ttf') format('truetype'); font-weight:400; font-style:italic; }
+  </style>
+
+  <style>
+    :root {
+      --bg: #0d0d0d; --bg2: #1a1a1a; --bg3: #252525;
+      --ink: #f5f5f5; --muted: #a0a0a0; --rule: #333333;
+      --accent: #d4a574; --accent2: #c8362c; --gold-light: #e8c9a0;
+      --font: 'Lora','PingFang SC','Microsoft YaHei',serif;
+      --font-display: 'YoungSerif','Lora','PingFang SC','Microsoft YaHei',serif;
+      --max: 1200px;
+    }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    html { font-size:16px; scroll-behavior:smooth; }
+    body { font-family:var(--font); color:var(--ink); background:var(--bg); line-height:1.75; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+    a { color:var(--accent); text-decoration:none; }
+    img { display:block; max-width:100%; }
+
+    .topnav { position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(13,13,13,0.88); backdrop-filter:blur(16px); border-bottom:1px solid var(--rule); }
+    .nav-inner { max-width:var(--max); margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:1rem 2rem; }
+    .back-btn { display:flex; align-items:center; gap:0.5rem; color:var(--accent); font-size:0.88rem; font-weight:600; cursor:pointer; transition:opacity 0.25s; }
+    .back-btn:hover { opacity:0.75; }
+    .back-btn svg { width:18px; height:18px; }
+    .brand-text { font-family:var(--font-display); font-size:1.1rem; color:var(--ink); letter-spacing:0.03em; }
+    .brand-text span { color:var(--accent); }
+    .nav-right { display:flex; align-items:center; gap:1rem; }
+    .member-btn { padding:0.5rem 1.4rem; border:1px solid var(--accent); border-radius:50px; color:var(--accent); font-size:0.82rem; font-weight:600; cursor:pointer; background:transparent; transition:all 0.25s; }
+    .member-btn:hover { background:var(--accent); color:var(--bg); }
+    .menu-toggle { display:none; font-size:1.5rem; cursor:pointer; background:none; border:none; color:var(--ink); }
+
+    .dish-hero { min-height:auto; padding:7rem 2rem 2.5rem; position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 30%, #1a1a1a 0%, #0d0d0d 50%, #000 100%); text-align:center; }
+    .dish-hero-inner { max-width:var(--max); margin:0 auto; position:relative; }
+    .dish-hero .eyebrow { font-size:0.72rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:0.8rem; }
+    .dish-hero h1 { font-family:var(--font-display); font-size:clamp(2rem,5vw,3.2rem); color:var(--ink); margin-bottom:0.5rem; }
+    .dish-hero h1 em { font-style:italic; color:var(--accent); }
+    .dish-hero .subtitle { color:var(--muted); font-size:0.9rem; letter-spacing:0.15em; margin-bottom:0; }
+    .dish-hero .back-link { display:inline-block; margin-top:1rem; font-size:0.85rem; color:var(--accent); border:1px solid var(--accent); padding:0.4rem 1.2rem; border-radius:50px; transition:all 0.25s; }
+    .dish-hero .back-link:hover { background:var(--accent); color:var(--bg); }
+
+    .dish-info { padding:3rem 2rem; }
+    .dish-info-inner { max-width:var(--max); margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center; }
+    .dish-info-text .tag { font-size:0.75rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:0.8rem; }
+    .dish-info-text h2 { font-family:var(--font-display); font-size:clamp(1.6rem,3.5vw,2.2rem); color:var(--ink); margin-bottom:1rem; }
+    .dish-info-text p { color:var(--muted); font-size:1rem; line-height:1.8; margin-bottom:1rem; }
+    .dish-heat-row { display:flex; align-items:center; gap:0.5rem; margin-top:1rem; }
+    .dish-heat-row .label { font-size:0.82rem; color:var(--muted); }
+    .dish-heat-row .value { font-size:0.82rem; color:var(--accent2); }
+    .dish-info-img { border-radius:16px; overflow:hidden; box-shadow:0 16px 48px rgba(0,0,0,0.4); }
+    .dish-info-img img { width:100%; height:100%; object-fit:cover; }
+
+    .section { padding:4rem 2rem; }
+    .section-inner { max-width:var(--max); margin:0 auto; }
+    .section-head { text-align:center; margin-bottom:3rem; }
+    .section-head .eyebrow { font-size:0.72rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:0.8rem; }
+    .section-head h2 { font-family:var(--font-display); font-size:clamp(1.8rem,4vw,2.4rem); color:var(--ink); }
+    .section-head p { color:var(--muted); margin-top:0.8rem; }
+
+    .rest-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1.2rem; }
+    .rest-card { background:var(--bg2); border-radius:12px; padding:1.3rem 1.5rem; border:1px solid var(--rule); transition:all 0.25s; display:flex; align-items:center; gap:1rem; }
+    .rest-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,0.2); }
+    .rest-rank { font-family:var(--font-display); font-size:1.3rem; color:var(--accent); font-weight:700; min-width:1.8rem; }
+    .rest-info { flex:1; }
+    .rest-info h4 { font-size:1rem; color:var(--ink); font-weight:600; margin-bottom:0.2rem; }
+    .rest-info .rest-tag { display:inline-block; font-size:0.65rem; padding:0.1rem 0.5rem; border-radius:50px; background:rgba(212,165,116,0.12); color:var(--accent); font-weight:600; letter-spacing:0.03em; margin-bottom:0.3rem; }
+    .rest-info .rest-desc { font-size:0.78rem; color:var(--muted); line-height:1.5; }
+    .rest-rating { text-align:right; font-size:0.85rem; color:var(--accent); font-weight:600; }
+    .rest-rating .rest-stars { font-size:0.72rem; color:var(--accent); margin-bottom:0.15rem; }
+
+    /* 店铺定位 */
+    .rest-card { cursor: pointer; position: relative; }
+    .rest-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0.6rem;
+      right: 0.8rem;
+      width: 14px;
+      height: 14px;
+      opacity: 0;
+      transition: opacity 0.25s;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4a574' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") no-repeat center;
+      background-size: contain;
+    }
+    .rest-card:hover::after { opacity: 0.5; }
+
+    .cta-section { padding:4rem 2rem; text-align:center; }
+    .cta-section h2 { font-family:var(--font-display); font-size:clamp(1.4rem,3vw,1.8rem); color:var(--ink); margin-bottom:0.8rem; }
+    .cta-section p { color:var(--muted); margin-bottom:1.5rem; }
+    .cta-section a { display:inline-block; padding:0.7rem 2rem; border:1px solid var(--accent); border-radius:50px; color:var(--accent); font-weight:600; font-size:0.88rem; transition:all 0.25s; }
+    .cta-section a:hover { background:var(--accent); color:var(--bg); }
+
+    footer.site-footer { background:var(--bg2); border-top:1px solid var(--rule); padding:2rem; text-align:center; }
+    footer.site-footer p { font-size:0.78rem; color:var(--muted); }
+
+    @media (max-width:768px) {
+      .nav-inner { padding:0.8rem 1.2rem; }
+      .member-btn { display:none; } .menu-toggle { display:block; }
+      .dish-info-inner { grid-template-columns:1fr; gap:2rem; }
+      .rest-grid { grid-template-columns:1fr; }
+      .section { padding:3rem 1.2rem; }
+      .dish-info { padding:2rem 1.2rem; }
+      .dish-hero { padding:6rem 1.2rem 2rem; }
+    }
+    @media (max-width:560px) {
+      .rest-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <div class="nav-inner">
+      <a href="javascript:void(0)" class="back-btn" onclick="history.back()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        返回上一页
+      </a>
+      <div class="brand-text">全国<span>美食</span>指南</div>
+      <div class="nav-right">
+        <button class="member-btn">会员</button>
+        <button class="menu-toggle">&#9776;</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="dish-hero">
+    <div class="dish-hero-inner">
+      <div class="eyebrow" id="dishEyebrow">Signature Dish</div>
+      <h1 id="dishTitle">加载中...</h1>
+      <div class="subtitle" id="dishSubtitle">—</div>
+      <a href="#" class="back-link" id="backToCity">返回城市页</a>
+    </div>
+  </section>
+
+  <section class="dish-info">
+    <div class="dish-info-inner">
+      <div class="dish-info-text">
+        <div class="tag" id="dishTag">—</div>
+        <h2 id="dishH2">—</h2>
+        <p id="dishDesc">—</p>
+        <div class="dish-heat-row">
+          <span class="label">辣度</span>
+          <span class="value" id="dishHeat">—</span>
+        </div>
+      </div>
+      <div class="dish-info-img">
+        <img id="dishImg" src="./assets/hero-main.jpg" alt="菜品">
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="restaurants">
+    <div class="section-inner">
+      <div class="section-head">
+        <div class="eyebrow">Featured Restaurants</div>
+        <h2>代表店铺</h2>
+        <p>精选制作该菜品的名店，从老字号到新派料理，各有千秋。</p>
+      </div>
+      <div class="rest-grid" id="restGrid"></div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <h2>探索更多城市味道</h2>
+    <p>返回城市页继续探索，或回到首页发现更多美食版图。</p>
+    <a href="#" id="ctaBackLink">返回城市页</a>
+  </section>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 National Cuisine Guide · 仅作美食文化展示</p>
+  </footer>
+
+  <script src="province-data.js"></script>
+  <script src="city-dishes.js"></script>
+  <script src="city-restaurants.js"></script>
+  <script src="dish-restaurants.js"></script>
+  <script src="map-helper.js"></script>
+  <script>
+    // 图片映射
+    var IMG_MAP = {
+      sichuan:'./assets/region-sichuan.jpg', chongqing:'./assets/region-sichuan.jpg',
+      guangdong:'./assets/region-cantonese.jpg', guangxi:'./assets/region-cantonese.jpg', hainan:'./assets/region-cantonese.jpg',
+      jiangsu:'./assets/region-jiangnan.jpg', zhejiang:'./assets/region-jiangnan.jpg', shanghai:'./assets/region-jiangnan.jpg', anhui:'./assets/region-jiangnan.jpg',
+      shaanxi:'./assets/region-northwest.jpg', gansu:'./assets/region-northwest.jpg', xinjiang:'./assets/region-northwest.jpg', ningxia:'./assets/region-northwest.jpg', qinghai:'./assets/region-northwest.jpg',
+      heilongjiang:'./assets/region-northeast.jpg', jilin:'./assets/region-northeast.jpg', liaoning:'./assets/region-northeast.jpg'
+    };
+    function getImg(id) { return IMG_MAP[id] || './assets/hero-main.jpg'; }
+
+    function getParams() {
+      var params = new URLSearchParams(window.location.search);
+      return {
+        province: params.get('province') || 'sichuan',
+        idx: parseInt(params.get('idx') || '0', 10),
+        dishIdx: parseInt(params.get('dishIdx') || '0', 10),
+        from: params.get('from') || 'city'
+      };
+    }
+
+    // 店铺名前缀库
+    var REST_PREFIX = ['老', '正宗', '陈记', '李记', '王记', '张记', '赵记', '吴记', '黄记', '周记', '德记', '福记', '聚', '香', '味', '美', '鲜', '好', '金', '银'];
+    var REST_SUFFIX = ['馆', '楼', '轩', '坊', '阁', '居', '斋', '堂', '店', '庄', '舍', '肆'];
+    var REST_TAGS = ['老字号', '网红', '米其林', '地方名店', '非遗', '特色'];
+    var REST_DESC_TPL = [
+      '传承三代手艺，{dish}做到极致',
+      '本地人排队必吃，{dish}是镇店之宝',
+      '秘制配方三十年，{dish}风味独特',
+      '媒体推荐名店，{dish}惊艳味蕾',
+      '匠心制作{dish}，每日限量供应',
+      '街坊四邻口碑之选，{dish}必点',
+      '创新与传统融合，{dish}别有风味',
+      '老师傅主理，{dish}功底深厚',
+      '食材每日新鲜采购，{dish}鲜香四溢',
+      '百年传承技艺，{dish}名不虚传'
+    ];
+
+    function genRestaurants(dishName, cityName, count) {
+      var restaurants = [];
+      var usedNames = {};
+      for (var i = 0; i < count; i++) {
+        var prefix = REST_PREFIX[Math.floor(Math.random() * REST_PREFIX.length)];
+        var suffix = REST_SUFFIX[Math.floor(Math.random() * REST_SUFFIX.length)];
+        var name = prefix + dishName.slice(0, 2) + suffix;
+        // 避免重名
+        if (usedNames[name]) {
+          name = prefix + dishName + suffix;
+        }
+        if (usedNames[name]) {
+          name = '第' + (i+1) + dishName.slice(0,2) + '号';
+        }
+        usedNames[name] = true;
+
+        var tag = REST_TAGS[i % REST_TAGS.length];
+        var descTpl = REST_DESC_TPL[i % REST_DESC_TPL.length];
+        var desc = descTpl.replace('{dish}', dishName);
+        var rating = (4.2 + Math.random() * 0.7).toFixed(1);
+
+        restaurants.push({ name: name, tag: tag, desc: desc, rating: rating });
+      }
+      return restaurants;
+    }
+
+    function renderPage() {
+      var p = getParams();
+      var data = PROVINCE_DATA[p.province];
+      if (!data) data = PROVINCE_DATA['sichuan'];
+
+      var dish, cityName, backUrl, backText;
+
+      if (p.from === 'province') {
+        // 从省份页面进入：使用 PROVINCE_DATA 中的名菜
+        dish = data.dishes[p.dishIdx] || data.dishes[0];
+        cityName = data.name;
+        backUrl = 'region-detail.html?province=' + p.province;
+        backText = '返回省份页';
+      } else {
+        // 从城市页面进入：使用 CITY_DISHES
+        var provinceDishes = CITY_DISHES[p.province] || CITY_DISHES['sichuan'];
+        var cityNames = Object.keys(provinceDishes);
+        cityName = cityNames[p.idx] || cityNames[0];
+        var cityDishes = provinceDishes[cityName];
+        dish = cityDishes[p.dishIdx] || cityDishes[0];
+        backUrl = 'city-detail.html?province=' + p.province + '&idx=' + p.idx;
+        backText = '返回城市页';
+      }
+
+      // Hero
+      document.getElementById('dishTitle').textContent = dish.name;
+      document.getElementById('dishSubtitle').textContent = cityName + ' · ' + data.name;
+      document.getElementById('dishEyebrow').textContent = dish.name + ' · Signature Dish';
+
+      document.getElementById('backToCity').href = backUrl;
+      document.getElementById('backToCity').textContent = backText;
+      document.getElementById('ctaBackLink').href = backUrl;
+
+      // Info section
+      document.getElementById('dishTag').textContent = cityName + ' · ' + data.name;
+      document.getElementById('dishH2').textContent = dish.name;
+      document.getElementById('dishDesc').textContent = dish.desc;
+      document.getElementById('dishHeat').textContent = dish.heat;
+      document.getElementById('dishImg').src = getImg(p.province);
+      document.getElementById('dishImg').alt = dish.name;
+
+      // 生成代表店铺：优先使用真实数据，fallback到随机生成
+      var restaurants = [];
+      var provinceKey = p.province;
+      if (typeof DISH_RESTAURANTS !== 'undefined' && DISH_RESTAURANTS[provinceKey]) {
+        var dishData = DISH_RESTAURANTS[provinceKey][dish.name];
+        if (dishData && dishData.length > 0) {
+          restaurants = dishData;
+        }
+      }
+      // 如果没有找到真实数据，fallback到随机生成
+      if (restaurants.length === 0) {
+        restaurants = genRestaurants(dish.name, cityName, 10);
+      }
+      document.getElementById('restGrid').innerHTML = restaurants.map(function(r, i) {
+        var addressHtml = r.address ? '<div style="font-size:0.72rem;color:#888;margin-top:0.2rem;">' + r.address + '</div>' : '';
+        var sigHtml = r.sig ? '<div style="font-size:0.7rem;color:#a0a0a0;margin-top:0.15rem;">招牌: ' + r.sig + '</div>' : '';
+        var loc = r.address || cityName;
+        var safeName = r.name.replace(/'/g, "\\'");
+        var safeLoc = loc.replace(/'/g, "\\'");
+        return '<div class="rest-card" onclick="MapHelper.openMap(\'' + safeName + '\', \'' + safeLoc + '\')"><div class="rest-rank">' + (i+1) + '</div><div class="rest-info"><span class="rest-tag">' + r.tag + '</span><h4>' + r.name + '</h4><div class="rest-desc">' + r.desc + '</div>' + addressHtml + sigHtml + '</div><div class="rest-rating"><div class="rest-stars">★★★★★</div>' + r.rating + '</div></div>';
+      }).join('');
+
+      document.title = dish.name + ' · ' + cityName + '美食 · 全国美食指南';
+    }
+
+    renderPage();
+  </script>
+</body>
+</html>
