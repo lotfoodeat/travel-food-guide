@@ -35,8 +35,6 @@
     .brand-text { font-family:var(--font-display); font-size:1.1rem; color:var(--ink); letter-spacing:0.03em; }
     .brand-text span { color:var(--accent); }
     .nav-right { display:flex; align-items:center; gap:1rem; }
-    .member-btn { padding:0.5rem 1.4rem; border:1px solid var(--accent); border-radius:50px; color:var(--accent); font-size:0.82rem; font-weight:600; cursor:pointer; background:transparent; transition:all 0.25s; }
-    .member-btn:hover { background:var(--accent); color:var(--bg); }
     .menu-toggle { display:none; font-size:1.5rem; cursor:pointer; background:none; border:none; color:var(--ink); }
 
     .dish-hero { min-height:auto; padding:7rem 2rem 2.5rem; position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 30%, #1a1a1a 0%, #0d0d0d 50%, #000 100%); text-align:center; }
@@ -104,7 +102,7 @@
 
     @media (max-width:768px) {
       .nav-inner { padding:0.8rem 1.2rem; }
-      .member-btn { display:none; } .menu-toggle { display:block; }
+      .menu-toggle { display:block; }
       .dish-info-inner { grid-template-columns:1fr; gap:2rem; }
       .rest-grid { grid-template-columns:1fr; }
       .section { padding:3rem 1.2rem; }
@@ -125,7 +123,6 @@
       </a>
       <div class="brand-text">全国<span>美食</span>指南</div>
       <div class="nav-right">
-        <button class="member-btn">会员</button>
         <button class="menu-toggle">&#9776;</button>
       </div>
     </div>

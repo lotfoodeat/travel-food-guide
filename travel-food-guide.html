@@ -93,18 +93,30 @@
       height: 2px; background: var(--accent);
     }
     .nav-right { display: flex; align-items: center; gap: 1rem; }
-    .search-icon {
-      width: 36px; height: 36px; border: 1px solid var(--rule); border-radius: 50%;
+    .search-box {
+      display: flex; align-items: center; gap: 0; overflow: hidden;
+      border: 1px solid var(--rule); border-radius: 50px;
+      transition: width 0.35s cubic-bezier(0.4,0,0.2,1), border-color 0.25s;
+      width: 36px; height: 36px;
+    }
+    .search-box.active {
+      width: 260px; border-color: var(--accent);
+    }
+    .search-box .search-icon {
+      width: 36px; height: 36px; min-width: 36px; border: none;
       display: flex; align-items: center; justify-content: center;
-      color: var(--muted); cursor: pointer; transition: all 0.25s;
+      color: var(--muted); cursor: pointer; transition: color 0.25s;
     }
-    .search-icon:hover { border-color: var(--accent); color: var(--accent); }
-    .member-btn {
-      padding: 0.5rem 1.4rem; border: 1px solid var(--accent); border-radius: 50px;
-      color: var(--accent); font-size: 0.82rem; font-weight: 600;
-      cursor: pointer; transition: all 0.25s; background: transparent;
+    .search-box.active .search-icon { color: var(--accent); }
+    .search-box .search-input {
+      width: 0; border: none; outline: none; background: transparent;
+      color: var(--ink); font-size: 0.88rem; padding: 0;
+      transition: width 0.35s cubic-bezier(0.4,0,0.2,1), padding 0.35s;
     }
-    .member-btn:hover { background: var(--accent); color: var(--bg); }
+    .search-box.active .search-input {
+      width: 200px; padding: 0 0.6rem 0 0;
+    }
+    .search-input::placeholder { color: var(--muted); opacity: 0.6; }
     .menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; background: none; border: none; color: var(--ink); }
 
     /* === Hero === */
@@ -256,8 +268,17 @@
     .restaurant-card {
       background: var(--bg2); border-radius: 14px; overflow: hidden;
       border: 1px solid var(--rule); transition: all 0.3s;
+      cursor: pointer; position: relative;
     }
     .restaurant-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .restaurant-card::after {
+      content: '';
+      position: absolute; bottom: 0.8rem; right: 1rem;
+      width: 16px; height: 16px; opacity: 0; transition: opacity 0.25s;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4a574' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") no-repeat center;
+      background-size: contain;
+    }
+    .restaurant-card:hover::after { opacity: 0.6; }
     .restaurant-card .r-img { width: 100%; aspect-ratio: 16/10; overflow: hidden; }
     .restaurant-card .r-img img { width: 100%; height: 100%; object-fit: cover; }
     .restaurant-card .r-body { padding: 1.3rem; }
@@ -342,7 +363,6 @@
     @media (max-width: 560px) {
       .region-grid { grid-template-columns: 1fr; }
       .hero-btns { flex-direction: column; align-items: stretch; }
-      .nav-right .member-btn { display: none; }
       .ranking-item { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
       .ranking-score { align-self: flex-end; }
     }
@@ -364,10 +384,12 @@
         <li><a href="#culture">美食文化</a></li>
       </ul>
       <div class="nav-right">
-        <div class="search-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <div class="search-box" id="searchBox">
+          <div class="search-icon" id="searchToggle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </div>
+          <input type="text" class="search-input" id="searchInput" placeholder="搜索城市、菜品、店铺...">
         </div>
-        <button class="member-btn">会员</button>
         <button class="menu-toggle" id="menuToggle" aria-label="菜单">&#9776;</button>
       </div>
     </div>
@@ -694,11 +716,11 @@
         <p>每一家都经过实地探访，从米其林星级到街边老字号，只为最好的那一口。</p>
       </div>
       <div class="restaurant-grid">
-        <div class="restaurant-card">
+        <div class="restaurant-card" onclick="MapHelper.openMap('陈麻婆豆腐', '成都')">
           <div class="r-img"><img src="./assets/region-sichuan.jpg" alt="陈麻婆豆腐"></div>
           <div class="r-body">
             <span class="r-tag">米其林推荐</span>
-            <h4>陈麻婆豆腐（总店）</h4>
+            <h4>陈麻婆豆腐</h4>
             <div class="r-loc">成都 · 青羊区</div>
             <div class="r-meta">
               <span class="r-stars">&#9733;&#9733;&#9733;&#9733;&#9733; 4.9</span>
@@ -706,11 +728,11 @@
             </div>
           </div>
         </div>
-        <div class="restaurant-card">
+        <div class="restaurant-card" onclick="MapHelper.openMap('广州酒家', '广州')">
           <div class="r-img"><img src="./assets/region-cantonese.jpg" alt="广州酒家"></div>
           <div class="r-body">
             <span class="r-tag">百年老字号</span>
-            <h4>广州酒家（文昌总店）</h4>
+            <h4>广州酒家</h4>
             <div class="r-loc">广州 · 荔湾区</div>
             <div class="r-meta">
               <span class="r-stars">&#9733;&#9733;&#9733;&#9733;&#9733; 4.8</span>
@@ -718,11 +740,11 @@
             </div>
           </div>
         </div>
-        <div class="restaurant-card">
+        <div class="restaurant-card" onclick="MapHelper.openMap('楼外楼', '杭州')">
           <div class="r-img"><img src="./assets/region-jiangnan.jpg" alt="楼外楼"></div>
           <div class="r-body">
             <span class="r-tag">非遗名店</span>
-            <h4>楼外楼（孤山店）</h4>
+            <h4>楼外楼</h4>
             <div class="r-loc">杭州 · 西湖区</div>
             <div class="r-meta">
               <span class="r-stars">&#9733;&#9733;&#9733;&#9733;&#9734; 4.6</span>
@@ -764,6 +786,23 @@
     document.getElementById('menuToggle').addEventListener('click', function() {
       document.getElementById('navLinks').classList.toggle('open');
     });
+    // Search box toggle
+    (function() {
+      var box = document.getElementById('searchBox');
+      var input = document.getElementById('searchInput');
+      var toggle = document.getElementById('searchToggle');
+      toggle.addEventListener('click', function() {
+        box.classList.toggle('active');
+        if (box.classList.contains('active')) {
+          setTimeout(function() { input.focus(); }, 350);
+        }
+      });
+      input.addEventListener('blur', function() {
+        if (!input.value) {
+          box.classList.remove('active');
+        }
+      });
+    })();
     // Region card click → jump to province detail page
     document.querySelectorAll('.region-card[data-province]').forEach(function(card) {
       card.addEventListener('click', function() {
